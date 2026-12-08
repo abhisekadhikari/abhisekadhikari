@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [cards.py, fonts/**]
+    paths: [cards.py, fonts/**, .github/workflows/cards.yml]
 permissions:
   contents: write
 concurrency: { group: cards }
@@ -20,8 +20,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Commit the cards if anything changed
+        # an identity no GitHub account can claim (.invalid is reserved), so these commits stay off the contributors
+        # list and out of anyone's contribution count
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "profile cards"
+          git config user.email "cards@profile.invalid"
           git add img
           git diff --cached --quiet || (git commit -m "Redraw cards" && git push)
